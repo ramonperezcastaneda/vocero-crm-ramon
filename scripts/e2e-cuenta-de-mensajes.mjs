@@ -315,12 +315,47 @@ async function main() {
       enviado?.body?.template?.language?.code === "en_US",
     JSON.stringify(enviado?.body?.template)
   );
+  ok(
+    "el envío nombra la Cuenta de mensajes",
+    enviado?.body?.messaging_account_id === MA,
+    JSON.stringify(enviado?.body?.messaging_account_id)
+  );
+
+  console.log("\n== Responder a mano desde la Bandeja también la nombra ==");
+  const responder = async (from, texto) => {
+    await api("/api/dev/wa-mock/inbound", {
+      method: "POST",
+      body: JSON.stringify({ phoneNumberId: PN, from, name: `Entrante ${from}`, text: "Hola" }),
+    });
+    let conv = null;
+    for (let i = 0; i < 20 && !conv; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 500));
+      const { json } = await api("/api/conversations");
+      conv = (json?.conversations ?? []).find((c) => c.contact?.name === `Entrante ${from}`);
+    }
+    const r = await api(`/api/conversations/${conv?.id}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ type: "text", text: texto }),
+    });
+    const { json } = await api("/api/dev/wa-mock/outbox");
+    const salida = (json?.outbox ?? []).find((e) => e.body?.text?.body === texto);
+    return { r, salida };
+  };
+  const conCuenta = await responder(`52156${n}`, `Con cuenta ${stamp}`);
+  ok("la respuesta sale", conCuenta.r.res.ok && Boolean(conCuenta.salida), JSON.stringify(conCuenta.r.json));
+  ok("lleva la Cuenta de mensajes", conCuenta.salida?.body?.messaging_account_id === MA);
 
   console.log("\n== Rotar el token conserva la Cuenta de mensajes; vacía la borra ==");
   conn = await guardar({}, "tok-065-nuevo");
   ok("rotar el token sin mandarla la conserva", conn.json?.messagingAccountId === MA, JSON.stringify(conn.json?.messagingAccountId));
   conn = await guardar({ messagingAccountId: "" }, "tok-065-nuevo");
   ok("mandarla vacía la borra", conn.res.ok && conn.json?.messagingAccountId == null, JSON.stringify(conn.json?.messagingAccountId));
+  const sinCuenta = await responder(`52157${n}`, `Sin cuenta ${stamp}`);
+  ok(
+    "sin Cuenta de mensajes la respuesta sale como siempre",
+    sinCuenta.r.res.ok && sinCuenta.salida && !("messaging_account_id" in sinCuenta.salida.body),
+    JSON.stringify(sinCuenta.r.json)
+  );
   const basura = await guardar({ messagingAccountId: "no-es-numero" });
   ok("una ID no numérica → 422/400, sin guardar", basura.res.status === 400 || basura.res.status === 422, `status ${basura.res.status}`);
 

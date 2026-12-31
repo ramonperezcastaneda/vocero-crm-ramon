@@ -1,6 +1,6 @@
 # Guion E2E — 065: la Cuenta de mensajes y las plantillas creadas fuera de Vocero
 
-> Automatizado en `scripts/e2e-cuenta-de-mensajes.mjs` (36 checks):
+> Automatizado en `scripts/e2e-cuenta-de-mensajes.mjs` (40 checks):
 > `pnpm test:e2e:cuenta-de-mensajes` con la app viva y el wa-mock encendido.
 > Reproduce las dos fallas vistas en producción el 28-oct-2026.
 
@@ -35,7 +35,9 @@ segunda página.
 7. Webhook `message_template_status_update` con `entry.id` = Cuenta de mensajes.
    ✅ La plantilla pasa a aprobada.
 8. Iniciar conversación con `hello_world` importada.
-   ✅ A Meta le llega la plantilla con su nombre e idioma.
+   ✅ A Meta le llega la plantilla con su nombre e idioma, y con
+   `messaging_account_id` = la Cuenta de mensajes. Una respuesta a mano desde
+   la Bandeja también lo lleva; sin Cuenta de mensajes guardada, no.
 
 ## Caminos infelices y mantenimiento
 

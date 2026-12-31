@@ -819,21 +819,36 @@ function esRechazoDeParametro(err: unknown): boolean {
   return err instanceof SendError && err.metaCode === META_PARAMETRO_INVALIDO;
 }
 
-/** Llama a Graph /messages y traduce errores de Meta a SendError. */
+/**
+ * Llama a Graph /messages y traduce errores de Meta a SendError.
+ *
+ * Con la Cuenta de mensajes guardada (065) se nombra en el envío: un número
+ * puede tener varias (la propia y la de un proveedor) y, si el token alcanza
+ * más de una, sin `messaging_account_id` Meta puede rechazarlo con #10
+ * «Application does not have permission for this action» o cobrarlo a otra.
+ * https://developers.facebook.com/documentation/business-messaging/whatsapp/account-model-evolution/messaging/
+ */
 export async function callGraphSend(
   credentials: Credentials,
-  payload: unknown
+  payload: Record<string, unknown>
 ): Promise<string> {
+  const body = credentials.messagingAccountId
+    ? { ...payload, messaging_account_id: credentials.messagingAccountId }
+    : payload;
   try {
     const res = await graphRequest<{ messages?: { id: string }[] }>(
       `${credentials.phoneNumberId}/messages`,
-      { method: "POST", token: credentials.token, body: payload }
+      { method: "POST", token: credentials.token, body }
     );
     const id = res.messages?.[0]?.id;
     if (!id) throw new SendError("meta_error", "Meta no devolvió ID de mensaje");
     return id;
   } catch (err) {
     if (err instanceof MetaApiError) {
+      // Solo los códigos: ni el token, ni el destinatario, ni el texto.
+      console.warn(
+        `[envio] Meta rechazó el mensaje: status ${err.status}, código ${err.code ?? "—"}, subcódigo ${err.subcode ?? "—"}, con cuenta de mensajes: ${credentials.messagingAccountId ? "sí" : "no"}`
+      );
       if (err.isAuthError) {
         await markReconnectRequired(credentials.organizationId);
         throw new SendError(
