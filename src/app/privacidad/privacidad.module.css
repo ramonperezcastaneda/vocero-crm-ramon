@@ -1,0 +1,62 @@
+.pagina {
+  min-height: 100vh;
+  padding: 48px 20px 72px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.pagina article {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.pagina h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.pagina h2 {
+  margin-top: 40px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pagina p,
+.pagina ul,
+.pagina ol,
+.tabla {
+  margin-top: 14px;
+}
+.pagina ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.pagina ol {
+  padding-left: 22px;
+  list-style: decimal;
+}
+.pagina li + li {
+  margin-top: 6px;
+}
+.pagina a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.tabla {
+  overflow-x: auto;
+}
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  overflow-wrap: break-word;
+}
+.tabla th,
+.tabla td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
