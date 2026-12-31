@@ -5,6 +5,17 @@ sigue el SemVer del [README](README.md#versiones): una menor trae funciones
 nuevas y actualizar es redesplegar. Desde 1.4.0, cada tag `vX.Y.Z` publica la
 imagen `ghcr.io/kevinrivm/vocero-crm:X.Y.Z`.
 
+## Sin publicar
+
+### Arreglado
+
+- **Los envíos por WhatsApp nombran la Cuenta de mensajes** (065) cuando está
+  guardada en Ajustes → WhatsApp. Sin eso, si el token alcanza varias cuentas
+  del mismo número, Meta puede rechazarlos con «Application does not have
+  permission for this action». Sin Cuenta de mensajes, nada cambia.
+- **Un envío rechazado deja en el registro los códigos de Meta**, sin el token,
+  el destinatario ni el texto.
+
 ## 2.18.0 — 2026-12-22
 
 Dile a Vocero a qué se dedica el negocio y el agente sigue las reglas de

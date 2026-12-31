@@ -66,7 +66,8 @@ dos cosas tienen que seguir funcionando igual que antes.
 | Sincronizar plantillas (`GET …/message_templates`) | Mensajes; si no hay, WhatsApp |
 | Evento `message_template_status_update` (se enruta por `entry.id`) | Se reconoce por **cualquiera** de las dos |
 | `subscribed_apps` + override del webhook | **Las dos** (D3) |
-| Override del número, envío, medios | El número (sin cambios) |
+| Envío (`POST /{número}/messages`) | El número, con `messaging_account_id` en el cuerpo si se conoce la de mensajes |
+| Override del número, medios | El número (sin cambios) |
 | CAPI | WhatsApp (sin cambios) |
 
 **D3 — Al guardar la conexión (y con «Registrar en Meta»), el webhook se
