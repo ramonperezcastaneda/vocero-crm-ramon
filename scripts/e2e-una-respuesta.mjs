@@ -393,7 +393,7 @@ async function redDeSeguridad(cerebro, porConv) {
   ok("un barrido más no hace nada (idempotente)", r4.revisados === 0 && r4.relanzados === 0 && r4.traspasados === 0, JSON.stringify(r4));
   ok("y el cerebro no recibe nada más", cerebro.de(conv.id).length === 3, `${cerebro.de(conv.id).length} despachos`);
   const out = await salientes(conv.id);
-  ok("el CRM no contestó solo: ningún saliente", out.length === 0, `${out.length} salientes`);
+  ok("el CRM no contestó solo: solo sale el aviso del traspaso (086)", out.length === 1 && out[0].origin === "aviso", JSON.stringify(out.map((m) => m.origin)));
 }
 
 async function respondeTarde(cerebro, porConv) {

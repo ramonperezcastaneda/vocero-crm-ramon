@@ -419,6 +419,11 @@ export const conversation = pgTable(
      * origen del mensaje no basta, porque un recordatorio sale como operador.
      */
     lastTeamOutAt: timestamp("last_team_out_at"),
+    /**
+     * 086 — Cuándo se le avisó al cliente que lo atenderá una persona. Uno por
+     * traspaso: si es anterior a `handoff_at`, es de otro y no cuenta.
+     */
+    handoffNoticeAt: timestamp("handoff_notice_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -484,11 +489,12 @@ export const message = pgTable(
     aiGenerated: boolean("ai_generated").notNull().default(false),
     /**
      * 008 — Origen del saliente: IA (bot), operador del CRM, manual desde la
-     * app de WhatsApp Business del teléfono (echo), o plantilla. En entrantes
+     * app de WhatsApp Business del teléfono (echo), o plantilla. 086: `aviso`
+     * es el texto fijo del traspaso, que no contesta nada. En entrantes
      * queda el default y la UI lo ignora.
      */
     origin: text("origin", {
-      enum: ["ai", "operator", "manual", "template"],
+      enum: ["ai", "operator", "manual", "template", "aviso"],
     })
       .notNull()
       .default("operator"),

@@ -423,7 +423,7 @@ type Salida = {
   status: "pending" | "sent" | "failed";
   error?: string | null;
   aiGenerated?: boolean;
-  origin: "ai" | "operator";
+  origin: "ai" | "operator" | "aviso";
   mediaAssetId?: string | null;
   media?: typeof schema.mediaAsset.$inferSelect | null;
   /** 039: el mensaje citado, ya validado por `resolverMensajeCitado`. */
@@ -480,6 +480,8 @@ export async function sendText(input: {
   organizationId: string;
   text: string;
   aiGenerated?: boolean;
+  /** 086: el aviso fijo del traspaso; es el único automático que sale con la IA en pausa. */
+  aviso?: boolean;
   /** 039: id local del mensaje al que se responde citando. */
   replyToMessageId?: string;
 }): Promise<SendResult> {
@@ -517,14 +519,14 @@ export async function sendText(input: {
     text,
     status: capabilitiesFor(canal).deliveryReceipts ? "pending" : "sent",
     aiGenerated: input.aiGenerated,
-    origin: input.aiGenerated ? "ai" : "operator",
+    origin: input.aviso ? "aviso" : input.aiGenerated ? "ai" : "operator",
   } satisfies Omit<Salida, "waMessageId">;
 
   if (target.instagram?.source === "meta") {
     const message = await getDb().transaction(async (tx) => {
       const conversation = await bloquearConversacionInstagram(tx, input.organizationId, input.conversationId);
       if (!conversation) throw new SendError("meta_error", "Conversación no encontrada");
-      if (input.aiGenerated && (!conversation.aiEnabled || conversation.handoffAt)) {
+      if (input.aiGenerated && !input.aviso && (!conversation.aiEnabled || conversation.handoffAt)) {
         throw new IaPausadaEnEnvio("La IA está en pausa en esta conversación");
       }
       const humanAgentTag = assertReplyWindow(conversation, input.aiGenerated ?? false);

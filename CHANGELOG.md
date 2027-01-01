@@ -7,6 +7,17 @@ imagen `ghcr.io/kevinrivm/vocero-crm:X.Y.Z`.
 
 ## Sin publicar
 
+La migración `0039` se aplica sola al arrancar y solo agrega una columna.
+
+### Nuevo
+
+- **El cliente recibe un aviso cuando su conversación pasa a una persona**
+  (086). Si escribe con la IA en pausa por un traspaso y nadie del equipo ha
+  contestado, le llega un mensaje fijo que dice que una persona le va a
+  contestar. Sale una vez por traspaso. No sale tras un «gracias», si el agente
+  se retiró por hostilidad, si ya contestó una persona o con la IA pausada a
+  mano. La conversación sigue en «Esperando».
+
 ### Arreglado
 
 - **Los envíos por WhatsApp nombran la Cuenta de mensajes** (065) cuando está

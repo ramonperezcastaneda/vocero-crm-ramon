@@ -28,6 +28,7 @@ import { despachoActivo } from "@/server/brains/config";
 import { despacharAlCerebro } from "@/server/dispatch/encolar";
 import { pausarIaPorRespuestaManual } from "@/server/inbox/pausa-manual";
 import { cancelarPorEvento } from "@/server/automatizaciones/programados";
+import { avisarTraspasoSiToca } from "@/server/inbox/aviso-traspaso";
 import { devolverALaIaSiToca } from "@/server/inbox/reactivacion";
 import { registrarReaccionWhatsApp } from "@/server/inbox/reacciones";
 import { esReaccionable, type ReaccionDto } from "@/lib/reacciones";
@@ -673,6 +674,10 @@ export async function ingestInboundMessage(input: {
         type: "conversation.updated",
         data: { conversation: { id: conversation.id } },
       });
+    } else {
+      // 086: sigue en pausa y el agente no lo va a leer: que sepa que lo
+      // atenderá una persona, en vez de ver solo silencio.
+      await avisarTraspasoSiToca(organizationId, conversation.id);
     }
   }
 

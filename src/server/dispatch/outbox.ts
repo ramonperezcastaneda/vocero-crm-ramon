@@ -4,6 +4,7 @@ import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
 import { getEnv } from "@/lib/env";
 import { publish } from "@/server/events/bus";
+import { avisarTraspasoSiToca } from "@/server/inbox/aviso-traspaso";
 
 /**
  * 021 — El outbox del despachador.
@@ -463,4 +464,5 @@ export async function pasarAHumano(
     type: "conversation.updated",
     data: { conversation: { id: conversationId, handoffReason: "error" } },
   });
+  void avisarTraspasoSiToca(organizationId, conversationId);
 }
