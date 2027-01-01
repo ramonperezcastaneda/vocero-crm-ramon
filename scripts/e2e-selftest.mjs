@@ -974,10 +974,14 @@ async function main() {
         cerebro.de(conv.id).length === 1,
         `turnos=${cerebro.de(conv.id).length}`
       );
+      const despues = await salientesDe(conv.id);
       ok(
-        "y el acuse NO se repite",
-        (await salientesDe(conv.id)).length === 1 && (await alCliente()).length === 1,
-        `salientes=${(await salientesDe(conv.id)).length} envíos=${(await alCliente()).length}`
+        "el acuse NO se repite: lo que sale es el aviso del traspaso (086), una vez",
+        despues.length === 2 &&
+          despues.filter((m) => m.text === ACUSE_TRASPASO).length === 1 &&
+          despues.filter((m) => m.origin === "aviso").length === 1 &&
+          (await alCliente()).length === 2,
+        JSON.stringify(despues.map((m) => [m.origin, m.text]))
       );
     }
 
