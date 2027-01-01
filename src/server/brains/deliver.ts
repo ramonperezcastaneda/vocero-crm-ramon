@@ -42,6 +42,7 @@ function columnasDelMensaje() {
   return {
     id: schema.message.id,
     direction: schema.message.direction,
+    origin: schema.message.origin,
     type: schema.message.type,
     text: schema.message.text,
     createdAt: schema.message.createdAt,
@@ -131,7 +132,8 @@ export async function rafagaDe(
 
   const ordenados = filas.slice().reverse();
   const ultimaSalida = ordenados.reduce(
-    (idx, m, i) => (m.direction === "out" ? i : idx),
+    // 086: el aviso del traspaso no contesta nada: no salda lo que preguntó.
+    (idx, m, i) => (m.direction === "out" && m.origin !== "aviso" ? i : idx),
     -1
   );
   const rafaga = ordenados

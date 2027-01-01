@@ -1,0 +1,1 @@
+ALTER TABLE "conversation" ADD COLUMN "handoff_notice_at" timestamp;

@@ -10,6 +10,7 @@ import { todoEsCierre } from "@/server/dispatch/cierres";
 import { encolarDespacho, type FilaDespacho } from "@/server/dispatch/outbox";
 import { programarTanda } from "@/server/dispatch/worker";
 import { publish } from "@/server/events/bus";
+import { avisarTraspasoSiToca } from "@/server/inbox/aviso-traspaso";
 
 /**
  * 075 — La red de seguridad del despacho: que nadie se quede sin respuesta.
@@ -289,6 +290,7 @@ async function traspasar(organizationId: string, conversationId: string, ahora: 
     type: "conversation.updated",
     data: { conversation: { id: conversationId, handoffReason: "sin_respuesta" } },
   });
+  void avisarTraspasoSiToca(organizationId, conversationId);
   return true;
 }
 

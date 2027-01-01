@@ -50,7 +50,7 @@ export async function atencionHumanaPara(
   const [ia] = await db
     .select({ at: m.createdAt })
     .from(m)
-    .where(scoped(m.organizationId, organizationId, and(eq(m.conversationId, conv.id), eq(m.direction, "out"), eq(m.aiGenerated, true))))
+    .where(scoped(m.organizationId, organizationId, and(eq(m.conversationId, conv.id), eq(m.direction, "out"), eq(m.aiGenerated, true), ne(m.origin, "aviso"))))
     .orderBy(desc(m.createdAt))
     .limit(1);
   // La IA ya habló después de la persona: el cerebro ya tuvo su turno con la nota.

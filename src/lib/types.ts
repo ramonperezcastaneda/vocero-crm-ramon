@@ -98,7 +98,7 @@ export type MessageDto = {
   error: string | null;
   aiGenerated: boolean;
   /** 008 — Origen del saliente (en entrantes viene 'operator' y se ignora). */
-  origin: "ai" | "operator" | "manual" | "template";
+  origin: "ai" | "operator" | "manual" | "template" | "aviso";
   media: MessageMediaDto | null;
   /** 039 — Tiene id en la plataforma: se le puede responder citando. */
   quotable: boolean;
